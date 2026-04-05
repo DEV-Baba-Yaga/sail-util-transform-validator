@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SailPoint ISC Transform Validator</title>
+  <meta name="description" content="Validate and simulate SailPoint Identity Security Cloud transform configurations. Check syntax, mandatory fields, and preview transform output." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-CLzTVxGx.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DCs8h-6X.css">
+</head>
+<body>
+  <!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="navbar-brand" href="#">
+        <svg class="navbar-logo" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <path d="M16 4 L16 28" stroke="currentColor" stroke-width="1.2" opacity="0.3"/>
+          <path d="M4 16 L28 16" stroke="currentColor" stroke-width="1.2" opacity="0.3"/>
+          <circle cx="16" cy="16" r="4" fill="currentColor" opacity="0.8"/>
+          <path d="M16 6 L16 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16 22 L16 26" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 16 L10 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 16 L26 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="navbar-title">Transform Validator</span>
+        <span class="navbar-badge">ISC</span>
+      </a>
+      <div class="navbar-actions">
+        <select id="examples-dropdown" class="sp-select" title="Load an example transform">
+          <option value="">Load an example...</option>
+        </select>
+        <div class="btn-group">
+          <button id="btn-format" class="sp-btn sp-btn--outline" title="Format JSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+            Format
+          </button>
+          <button id="btn-minify" class="sp-btn sp-btn--outline" title="Minify JSON">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/></svg>
+            Minify
+          </button>
+          <button id="btn-clear" class="sp-btn sp-btn--outline" title="Clear editor">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            Clear
+          </button>
+        </div>
+        <button id="btn-validate" class="sp-btn sp-btn--primary" title="Validate transform">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+          Validate
+        </button>
+        <button id="btn-theme" class="sp-btn sp-btn--outline" title="Toggle dark/light theme" aria-label="Toggle theme">
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── Main Layout ─────────────────────────────────────────────────────── -->
+  <main class="workspace">
+    <!-- Left: Editor -->
+    <section class="panel panel--editor">
+      <div class="panel__header">
+        <span class="panel__title">Transform JSON</span>
+        <span id="size-info" class="panel__meta"></span>
+      </div>
+      <div id="editor" class="editor-wrap"></div>
+    </section>
+
+    <!-- Resize gutter -->
+    <div class="gutter" id="gutter"></div>
+
+    <!-- Right: Results + Reference -->
+    <section class="panel panel--results">
+      <!-- Tabs -->
+      <div class="sp-tabs">
+        <button class="sp-tabs__btn active" data-tab="tab-results">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Validation
+        </button>
+        <button class="sp-tabs__btn" data-tab="tab-simulate">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Simulate
+        </button>
+        <button class="sp-tabs__btn" data-tab="tab-reference">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Reference
+        </button>
+      </div>
+
+      <!-- Results Tab -->
+      <div id="tab-results" class="sp-tabs__panel">
+        <div id="results-panel" class="results-panel">
+          <div class="results-empty">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <p>Enter a transform JSON to validate.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulate Tab -->
+      <div id="tab-simulate" class="sp-tabs__panel" style="display:none">
+        <div class="sim-panel">
+          <div class="sim-input-section">
+            <div class="sim-section-header">
+              <span>Mock Input Values</span>
+              <button id="btn-simulate" class="sp-btn sp-btn--primary sp-btn--sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Simulate
+              </button>
+            </div>
+            <p class="sim-help">
+              Provide test values for attributes that need live tenant data
+              (account attributes, identity attributes, etc.).
+              The simulator computes all other transforms locally.
+            </p>
+            <div class="sim-input-row">
+              <label class="sim-label" for="sim-root-input">Root Input</label>
+              <input type="text" id="sim-root-input" class="sp-input" placeholder="Default input string for the pipeline..." />
+            </div>
+            <div id="sim-mock-fields" class="sim-mock-fields"></div>
+          </div>
+          <div class="sim-output-section">
+            <div class="sim-section-header">Pipeline Output</div>
+            <div id="sim-pipeline" class="sim-pipeline">
+              <div class="results-empty">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <p>Click <strong>"Simulate"</strong> to see step-by-step output.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reference Tab -->
+      <div id="tab-reference" class="sp-tabs__panel" style="display:none">
+        <div class="ref-search-wrap">
+          <svg class="ref-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="ref-search" class="sp-input ref-search" placeholder="Search transform types..." />
+        </div>
+        <div id="reference-list" class="reference-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── Status Bar ──────────────────────────────────────────────────────── -->
+  <footer id="status-bar" class="status-bar">Ready</footer>
+
+  <!-- ─── App Script ──────────────────────────────────────────────────────── -->
+</body>
+</html>
